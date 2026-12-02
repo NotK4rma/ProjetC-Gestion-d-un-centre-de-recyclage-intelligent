@@ -13,12 +13,12 @@ typedef struct _dataPile{
 
 typedef struct _PileUndo {
     dataPile data;
-    struct _PileUndo * next
+    struct _PileUndo * next;
 } PileUndo;
 
 
 
-static PileUndo *p;
+static PileUndo *p = NULL;
 
 static WasteType *head = NULL, *tail = NULL;
 static int next_id = 1;
@@ -51,10 +51,10 @@ int waste_type_add(const char *name, const char *category, int recyclable)
     return n->id;
 }
 
-Status waste_type_update(int id, const char *name, const char *category, int recyclable)
+Status waste_type_update(int id, const char *name, const char *category, int recyclable, int type)
 {
     WasteType *t = waste_type_find(id);
-    empiler(UPDATE, t);
+    if (type==1) empiler(UPDATE, t);
     if (!t) return ERR_NOT_FOUND;
     if (!name || !*name || !category || !*category) return ERR_INVALID;
     if (name_taken(name, id)) return ERR_INVALID;  //compare its id to other record ids, if 2 unique records (different ids) and have the same name the update fails
@@ -64,10 +64,10 @@ Status waste_type_update(int id, const char *name, const char *category, int rec
     return OK;
 }
 
-Status waste_type_remove(int id)
+Status waste_type_remove(int id, int type) //type 1 = remove 3adi , type 2 undo mel pile dont stack.
 {
     WasteType *t = waste_type_find(id);
-    empiler(DELETE, t);
+    if (type==1) empiler(DELETE, t);
     WasteType *prev = NULL;
     for (WasteType *t = head; t; prev = t, t = t->next) {
         if (t->id == id) {
@@ -115,6 +115,7 @@ static int empiler(ActionType action, WasteType* w){
     (n->data).action = action;
     (n->data).waste = *w;
     p=n;
+    return OK;
 
 }
 
@@ -125,15 +126,21 @@ static dataPile pop (void){
     return (aux->data);
 }
 
-int undo(){
+int PileVide(void){
+    return p==NULL;
+}
+
+int waste_type_undo(void){
     dataPile d = pop();
     switch (d.action){
         case ADD:
-            waste_type_remove(d.waste.id);
+            waste_type_remove(d.waste.id,2);
+            return OK;
             break;
 
         case UPDATE:
-            waste_type_update(d.waste.id,d.waste.name,d.waste.category,d.waste.recyclable);
+            waste_type_update(d.waste.id,d.waste.name,d.waste.category,d.waste.recyclable,2);
+            return OK;
             break;
 
         case DELETE:
@@ -145,9 +152,11 @@ int undo(){
             n->recyclable = d.waste.recyclable ? 1 : 0;
             if (tail) tail->next = n; else head = n;
             tail = n;
+            return OK;
             break;
         
         default:
+            return ERR_STATE;
             break;
     }
 }

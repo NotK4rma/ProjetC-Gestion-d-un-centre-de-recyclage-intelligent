@@ -7,6 +7,12 @@
 static Delivery *head = NULL, *tail = NULL;
 static int next_id = 1;
 
+void delivery_treated(int id){
+    Delivery *d;
+    d= delivery_find(id);
+    d->status=DELIVERY_TREATED;
+}
+
 int delivery_add(int type_id, double quantity_kg, const char *date, const char *source)
 {
     if (!waste_type_find(type_id)) return ERR_NOT_FOUND;
@@ -23,6 +29,7 @@ int delivery_add(int type_id, double quantity_kg, const char *date, const char *
 
     if (tail) tail->next = d; else head = d;
     tail = d;
+    printf("done");
     return d->id;
 }
 

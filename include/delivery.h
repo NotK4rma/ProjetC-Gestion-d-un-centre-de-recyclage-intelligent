@@ -21,5 +21,6 @@ Status    delivery_set_status(int id, DeliveryStatus status);
 int       delivery_count_for_type(int type_id);
 double    delivery_total_for_type(int type_id);
 void      delivery_free_all(void);
+void delivery_treated(int id);
 
 #endif

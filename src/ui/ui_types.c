@@ -7,6 +7,7 @@
 
 static GtkListStore *store;
 static GtkWidget *tree, *entry_name, *combo_cat, *check_rec;
+static GtkWidget *b_undo = NULL;
 
 static const char *CATEGORIES[] = {
     "Plastique", "Papier / Carton", "Verre", "Metal",
@@ -24,6 +25,11 @@ void ui_types_refresh(void)
         gtk_list_store_set(store, &it, 0, id, 1, t->name, 2, t->category,
                            3, t->recyclable ? "Oui" : "Non", -1);
     }
+}
+
+static void ui_undo_btn_sensitivity()
+{
+    gtk_widget_set_sensitive(b_undo, !PileVide());
 }
 
 static void on_select(GtkTreeSelection *sel, gpointer data)
@@ -64,6 +70,8 @@ static void on_add(GtkButton *b, gpointer data)
     if (r < 0) { ui_error_status(r); return; }
     gtk_entry_set_text(GTK_ENTRY(entry_name), "");
     ui_types_refresh();
+    ui_undo_btn_sensitivity();
+
 }
 
 static void on_update(GtkButton *b, gpointer data)
@@ -73,10 +81,12 @@ static void on_update(GtkButton *b, gpointer data)
     if (id < 0) { ui_message(GTK_MESSAGE_WARNING, "Selectionnez un type dans la liste."); return; }
     const char *name; char *cat; int rec;
     if (!read_form(&name, &cat, &rec)) return;
-    int r = waste_type_update(id, name, cat, rec);
+    int r = waste_type_update(id, name, cat, rec,1);
     g_free(cat);
     if (r < 0) { ui_error_status(r); return; }
     ui_types_refresh();
+    ui_undo_btn_sensitivity();
+
 }
 
 static void on_remove(GtkButton *b, gpointer data)
@@ -88,9 +98,31 @@ static void on_remove(GtkButton *b, gpointer data)
         ui_message(GTK_MESSAGE_WARNING, "Ce type est deja utilise par des apports : suppression impossible.");
         return;
     }
-    waste_type_remove(id);
+    waste_type_remove(id,1);
     ui_types_refresh();
+    ui_undo_btn_sensitivity();
+
 }
+
+static void on_undo(GtkButton *b, gpointer data)
+{
+    (void)b; (void)data;
+    int r = waste_type_undo();
+    if (r == ERR_STATE) {
+        ui_message(GTK_MESSAGE_INFO, "Aucune action a annuler.");
+        return;
+    }
+    if (r < 0) {
+        ui_error_status(r);
+        return;
+    }
+    ui_types_refresh();
+    ui_undo_btn_sensitivity();
+
+
+}
+
+
 
 GtkWidget *ui_types_new(void)
 {
@@ -116,9 +148,13 @@ GtkWidget *ui_types_new(void)
     GtkWidget *b_add = gtk_button_new_with_label("Ajouter");
     GtkWidget *b_upd = gtk_button_new_with_label("Modifier la selection");
     GtkWidget *b_del = gtk_button_new_with_label("Supprimer la selection");
+    b_undo = gtk_button_new_with_label("Annuler");
+    g_signal_connect(b_undo, "clicked", G_CALLBACK(on_undo), NULL);
     g_signal_connect(b_add, "clicked", G_CALLBACK(on_add), NULL);
     g_signal_connect(b_upd, "clicked", G_CALLBACK(on_update), NULL);
     g_signal_connect(b_del, "clicked", G_CALLBACK(on_remove), NULL);
+    gtk_box_pack_start(GTK_BOX(btns), b_undo, FALSE, FALSE, 0);
+    ui_undo_btn_sensitivity();
     gtk_box_pack_start(GTK_BOX(btns), b_add, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(btns), b_upd, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(btns), b_del, FALSE, FALSE, 0);

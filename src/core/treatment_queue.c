@@ -1,4 +1,5 @@
 #include "treatment_queue.h"
+#include "delivery.h"
 #include <stdlib.h>
 
 static Batch *front = NULL, *rear = NULL;
@@ -6,7 +7,7 @@ static Treated *treated_head = NULL;
 static int size = 0;
 static int next_id = 1;
 
-int queue_enqueue(int delivery_id, int type_id, double quantity_kg)
+int queue_enqueue(int delivery_id, int type_id, double quantity_kg) //emfiler
 {
     if (quantity_kg <= 0.0) return ERR_INVALID;
     Batch *b = calloc(1, sizeof *b);
@@ -22,7 +23,7 @@ int queue_enqueue(int delivery_id, int type_id, double quantity_kg)
     return b->id;
 }
 
-int queue_treat_next(void)
+int queue_treat_next(void) //defiler 
 {
     if (!front) return ERR_NOT_FOUND;
 
@@ -39,6 +40,7 @@ int queue_treat_next(void)
     t->quantity_kg = b->quantity_kg;
     t->next = treated_head;
     treated_head = t;
+    delivery_treated(b->id);
 
     int id = b->id;
     free(b);

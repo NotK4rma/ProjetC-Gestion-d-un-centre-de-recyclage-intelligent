@@ -2,7 +2,7 @@
 #define COMMON_H
 
 #define NAME_LEN 64
-#define DATE_LEN 11 //change to 10 ?
+#define DATE_LEN 11 
 
 
 typedef enum {

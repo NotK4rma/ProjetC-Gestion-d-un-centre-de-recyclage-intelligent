@@ -8,6 +8,26 @@
 static GtkListStore *store;
 static GtkWidget *tree, *combo_type, *entry_qty, *entry_date, *entry_source;
 
+static char * statusDelivery(Delivery *d){
+    switch (d->status){
+    case DELIVERY_RECEIVED:
+        return "Recu";
+        break;
+
+    case DELIVERY_SORTED:
+        return "Trie";
+        break;
+
+    case DELIVERY_TREATED:
+        return "Traite";
+        break;
+    
+    default:
+        return "-";
+        break;
+    }
+}
+
 void ui_deliveries_refresh(void)
 {
     ui_types_combo_fill(GTK_COMBO_BOX_TEXT(combo_type));
@@ -21,7 +41,8 @@ void ui_deliveries_refresh(void)
         gtk_list_store_append(store, &it);
         gtk_list_store_set(store, &it, 0, id, 1, t ? t->name : "?", 2, qty,
                            3, d->date, 4, d->source,
-                           5, d->status == DELIVERY_RECEIVED ? "Recu" : "Trie", -1);
+                        //    5, d->status == DELIVERY_RECEIVED ? "Recu" : "Trie", -1);
+                           5, statusDelivery(d), -1);
     }
 }
 

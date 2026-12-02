@@ -11,11 +11,13 @@ typedef struct WasteType {
 } WasteType;
 
 int        waste_type_add(const char *name, const char *category, int recyclable);
-Status     waste_type_update(int id, const char *name, const char *category, int recyclable);
-Status     waste_type_remove(int id);
+Status     waste_type_update(int id, const char *name, const char *category, int recyclable, int type);
+Status     waste_type_remove(int id, int type);
 WasteType *waste_type_find(int id);
 WasteType *waste_type_first(void);
 int        waste_type_count(void);
 void       waste_type_free_all(void);
+int        waste_type_undo(void);
+int        PileVide(void);
 
 #endif
