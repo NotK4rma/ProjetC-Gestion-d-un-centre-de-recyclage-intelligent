@@ -1,0 +1,4 @@
+build/
+recyclage
+*.o
+tests/

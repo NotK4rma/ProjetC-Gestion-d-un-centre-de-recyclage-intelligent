@@ -1,0 +1,21 @@
+#ifndef WASTE_TYPE_H
+#define WASTE_TYPE_H
+#include "common.h"
+
+typedef struct WasteType {
+    int  id;
+    char name[NAME_LEN];
+    char category[NAME_LEN];
+    int  recyclable;              /* 1 = recyclable, 0 = non recyclable */
+    struct WasteType *next;
+} WasteType;
+
+int        waste_type_add(const char *name, const char *category, int recyclable);
+Status     waste_type_update(int id, const char *name, const char *category, int recyclable);
+Status     waste_type_remove(int id);
+WasteType *waste_type_find(int id);
+WasteType *waste_type_first(void);
+int        waste_type_count(void);
+void       waste_type_free_all(void);
+
+#endif
