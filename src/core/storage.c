@@ -3,12 +3,14 @@
 #include "treatment_queue.h"
 #include "delivery.h"
 #include "sorting.h"
+#include "supplier.h"
 
 #define PATH_WASTE "files/waste.txt"
 #define PATH_DELIVERY "files/delivery.txt"
 #define PATH_SORTED "files/sorted.txt"
 #define PATH_TREATED "files/treated.txt"
 #define PATH_QUEUE "files/queuebatch.txt"
+#define PATH_SUPPLIER "files/supplier.txt"
 
 int storage_save_all(void)
 {
@@ -27,6 +29,9 @@ int storage_save_all(void)
     if (r < 0) return r;
 
     r = save_treated(PATH_TREATED);
+    if (r < 0) return r;
+
+    r = supplier_save_to_file(PATH_SUPPLIER);
     if (r < 0) return r;
 
     return OK;
@@ -49,6 +54,9 @@ int storage_load_all(void)
     if (r < 0 && r != ERR_NOT_FOUND) return r;
 
     r = load_treated(PATH_TREATED);
+    if (r < 0 && r != ERR_NOT_FOUND) return r;
+
+    r = supplier_load_from_file(PATH_SUPPLIER);
     if (r < 0 && r != ERR_NOT_FOUND) return r;
 
     return OK;

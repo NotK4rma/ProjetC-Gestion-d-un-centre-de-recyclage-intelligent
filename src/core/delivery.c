@@ -1,5 +1,6 @@
 #include "delivery.h"
 #include "waste_type.h"
+#include "supplier.h"
 #include "util.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -18,7 +19,10 @@ void delivery_treated(int id){
 int delivery_add(int type_id, double quantity_kg, const char *date, const char *source)
 {
     if (!waste_type_find(type_id)) return ERR_NOT_FOUND;
-    if (quantity_kg <= 0.0 || !date || !*date || !util_date_valid(date)) return ERR_INVALID;
+    if (quantity_kg <= 0.0 || !date || !*date || !util_date_valid(date)) {
+        if(!date || !*date || !util_date_valid(date)) return ERR_DATE;
+        return ERR_INVALID;
+    }
 
     Delivery *d = calloc(1, sizeof *d);
     if (!d) return ERR_MEMORY;
@@ -33,6 +37,28 @@ int delivery_add(int type_id, double quantity_kg, const char *date, const char *
     tail = d;
     printf("done");
     return d->id;
+}
+
+int delivery_remove(int id)
+{
+    Delivery *prev = NULL;
+    for (Delivery *curr = head; curr; prev = curr, curr = curr->next) {
+        if (curr->id == id) {
+            if (prev) {
+                prev->next = curr->next;
+            } else {
+                head = curr->next;
+            }
+
+            if (curr == tail) {
+                tail = prev;
+            }
+
+            free(curr);
+            return OK;
+        }
+    }
+    return ERR_NOT_FOUND;
 }
 
 Delivery *delivery_find(int id)

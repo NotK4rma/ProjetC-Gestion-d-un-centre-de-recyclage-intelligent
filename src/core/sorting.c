@@ -17,8 +17,12 @@ int sorting_perform(int delivery_id, double rejected_kg, const char *date)
     WasteType *w = waste_type_find(d->type_id);
     if (!d) return ERR_NOT_FOUND;
     if (d->status != DELIVERY_RECEIVED) return ERR_STATE;
-    if (rejected_kg < 0.0 || rejected_kg > d->quantity_kg || !date || !*date || !util_date_valid(date))
+    if (rejected_kg < 0.0 || rejected_kg > d->quantity_kg || !date || !*date || !util_date_valid(date)){
+        if (!date || !*date || !util_date_valid(date)){
+            return ERR_DATE;
+        }
         return ERR_INVALID;
+    }
 
     double sorted = d->quantity_kg - rejected_kg;
 

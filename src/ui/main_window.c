@@ -12,7 +12,8 @@ static void on_switch_page(GtkNotebook *nb, GtkWidget *page, guint n, gpointer d
     case 1: ui_deliveries_refresh(); break;
     case 2: ui_sorting_refresh();    break;
     case 3: ui_queue_refresh();      break;
-    case 4: ui_stats_refresh();      break;
+    case 4: ui_suppliers_refresh();  break;
+    case 5: ui_stats_refresh();      break;
     }
 }
 
@@ -37,6 +38,7 @@ static void on_load(GtkButton *b, gpointer data){
             ui_deliveries_refresh();
             ui_sorting_refresh();
             ui_queue_refresh();
+            ui_suppliers_refresh();
             ui_stats_refresh();
         }
     }
@@ -62,6 +64,7 @@ void ui_main_window_show(GtkApplication *app)
     gtk_notebook_append_page(GTK_NOTEBOOK(nb), ui_deliveries_new(), gtk_label_new("Apports"));
     gtk_notebook_append_page(GTK_NOTEBOOK(nb), ui_sorting_new(),    gtk_label_new("Tri"));
     gtk_notebook_append_page(GTK_NOTEBOOK(nb), ui_queue_new(),      gtk_label_new("File de traitement"));
+    gtk_notebook_append_page(GTK_NOTEBOOK(nb), ui_suppliers_new(),      gtk_label_new("Fournisseurs"));
     gtk_notebook_append_page(GTK_NOTEBOOK(nb), ui_stats_new(),      gtk_label_new("Statistiques"));
 
 

@@ -11,7 +11,8 @@ typedef enum {
     ERR_NOT_FOUND = -2,   /* element introuvable / file vide   */
     ERR_STATE     = -3,   /* operation impossible dans cet etat */
     ERR_MEMORY    = -4,
-    ERR_SAVE      = -5 
+    ERR_SAVE      = -5,
+    ERR_DATE      = -6 
 } Status;
 
 #endif

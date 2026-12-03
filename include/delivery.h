@@ -24,5 +24,7 @@ void      delivery_free_all(void);
 void      delivery_treated(int id);
 int       delivery_load_from_file(const char *filepath);
 int       delivery_save_to_file(const char *filepath);
+int       delivery_remove(int id);
+
 
 #endif

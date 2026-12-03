@@ -2,11 +2,12 @@
 #include "ui_common.h"
 #include "waste_type.h"
 #include "delivery.h"
+#include "supplier.h"
 #include "util.h"
 #include <stdio.h>
 
 static GtkListStore *store;
-static GtkWidget *tree, *combo_type, *entry_qty, *entry_date, *entry_source;
+static GtkWidget *tree, *combo_type, *entry_qty, *entry_date, *entry_source, *combo_supplier;
 
 static char * statusDelivery(Delivery *d){
     switch (d->status){
@@ -31,6 +32,7 @@ static char * statusDelivery(Delivery *d){
 void ui_deliveries_refresh(void)
 {
     ui_types_combo_fill(GTK_COMBO_BOX_TEXT(combo_type));
+    ui_suppliers_combo_fill(GTK_COMBO_BOX_TEXT(combo_supplier));
     gtk_list_store_clear(store);
     for (Delivery *d = delivery_first(); d; d = d->next) {
         WasteType *t = waste_type_find(d->type_id);
@@ -50,7 +52,9 @@ static void on_add(GtkButton *b, gpointer data)
 {
     (void)b; (void)data;
     const char *tid = gtk_combo_box_get_active_id(GTK_COMBO_BOX(combo_type));
+    const char *sid = gtk_combo_box_get_active_id(GTK_COMBO_BOX(combo_supplier));
     if (!tid) { ui_message(GTK_MESSAGE_WARNING, "Creez d'abord un type de dechet."); return; }
+    if (!sid) { ui_message(GTK_MESSAGE_WARNING, "Creez d'abord un Fournisseur."); return; }
 
     double qty;
     if (!util_parse_double(gtk_entry_get_text(GTK_ENTRY(entry_qty)), &qty)) {
@@ -59,10 +63,13 @@ static void on_add(GtkButton *b, gpointer data)
     }
     int r = delivery_add(atoi(tid), qty,
                          gtk_entry_get_text(GTK_ENTRY(entry_date)),
-                         gtk_entry_get_text(GTK_ENTRY(entry_source)));
+                        //  gtk_entry_get_text(GTK_ENTRY(entry_source)));
+                         gtk_combo_box_text_get_active_text(GTK_COMBO_BOX_TEXT(combo_supplier)));
     if (r < 0) { ui_error_status(r); return; }
     gtk_entry_set_text(GTK_ENTRY(entry_qty), "");
     gtk_entry_set_text(GTK_ENTRY(entry_source), "");
+    int s = supplier_update_stats(atoi(sid), qty);
+    if(s<0){ui_error_status(s);delivery_remove(atoi(tid)); return;}
     ui_deliveries_refresh();
 }
 
@@ -74,6 +81,7 @@ GtkWidget *ui_deliveries_new(void)
 
     GtkWidget *form = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
     combo_type = gtk_combo_box_text_new();
+    combo_supplier = gtk_combo_box_text_new();
     entry_qty = gtk_entry_new();
     gtk_entry_set_width_chars(GTK_ENTRY(entry_qty), 8);
     entry_date = gtk_entry_new();
@@ -85,7 +93,9 @@ GtkWidget *ui_deliveries_new(void)
     ui_add_field(form, "Type :", combo_type);
     ui_add_field(form, "Quantite (kg) :", entry_qty);
     ui_add_field(form, "Date :", entry_date);
-    ui_add_field(form, "Provenance :", entry_source);
+    // ui_add_field(form, "Provenance :", entry_source);
+    ui_add_field(form, "Provenance :", combo_supplier);
+
     GtkWidget *b = gtk_button_new_with_label("Enregistrer l'apport");
     g_signal_connect(b, "clicked", G_CALLBACK(on_add), NULL);
     gtk_box_pack_start(GTK_BOX(form), b, FALSE, FALSE, 0);

@@ -1,6 +1,7 @@
 #include "ui_common.h"
 #include "common.h"
 #include "waste_type.h"
+#include "supplier.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -45,6 +46,7 @@ void ui_error_status(int status){
     case ERR_STATE:     msg = "Operation impossible dans l'etat actuel."; break;
     case ERR_MEMORY:    msg = "Memoire insuffisante."; break;
     case ERR_SAVE:      msg = "Echec Lors de l'enregistrement ou chargement."; break;
+    case ERR_DATE:      msg = "Date errone. Format de date est: AAAA-MM-JJ"; break;
     default:            msg = "Erreur inconnue."; break;
     }
     ui_message(GTK_MESSAGE_ERROR, msg);
@@ -115,5 +117,38 @@ void ui_types_combo_fill(GtkComboBoxText *combo)
     if (prev) gtk_combo_box_set_active_id(GTK_COMBO_BOX(combo), prev);
     if (gtk_combo_box_get_active(GTK_COMBO_BOX(combo)) < 0)
         gtk_combo_box_set_active(GTK_COMBO_BOX(combo), 0);
+    g_free(prev);
+}
+
+static void append_supplier_nodes_inorder(GtkComboBoxText *combo, const SupplierNode *node)
+{
+    if (!node) return;
+
+    append_supplier_nodes_inorder(combo, node->left);
+
+    char id[16];
+    snprintf(id, sizeof id, "%d", node->data.id);
+    gtk_combo_box_text_append(combo, id, node->data.name);
+
+    append_supplier_nodes_inorder(combo, node->right);
+}
+
+void ui_suppliers_combo_fill(GtkComboBoxText *combo)
+{
+    if (!combo) return;
+
+    char *prev = g_strdup(gtk_combo_box_get_active_id(GTK_COMBO_BOX(combo)));
+    gtk_combo_box_text_remove_all(combo);
+
+    append_supplier_nodes_inorder(combo, supplier_root_get());
+
+    if (prev) {
+        gtk_combo_box_set_active_id(GTK_COMBO_BOX(combo), prev);
+    }
+    if (gtk_combo_box_get_active(GTK_COMBO_BOX(combo)) < 0 &&
+        gtk_tree_model_iter_n_children(gtk_combo_box_get_model(GTK_COMBO_BOX(combo)), NULL) > 0) {
+        gtk_combo_box_set_active(GTK_COMBO_BOX(combo), 0);
+    }
+
     g_free(prev);
 }
