@@ -10,7 +10,8 @@ typedef enum {
     ERR_INVALID   = -1,   /* donnee invalide ou doublon        */
     ERR_NOT_FOUND = -2,   /* element introuvable / file vide   */
     ERR_STATE     = -3,   /* operation impossible dans cet etat */
-    ERR_MEMORY    = -4
+    ERR_MEMORY    = -4,
+    ERR_SAVE      = -5 
 } Status;
 
 #endif

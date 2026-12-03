@@ -16,14 +16,35 @@ void ui_message(GtkMessageType type, const char *text)
     gtk_widget_destroy(d);
 }
 
-void ui_error_status(int status)
-{
+gboolean ui_warning(const char *text){
+    GtkWidget *d = gtk_message_dialog_new(
+        parent_win,
+        GTK_DIALOG_MODAL,
+        GTK_MESSAGE_WARNING,
+        GTK_BUTTONS_NONE,
+        "%s",
+        text
+    );
+
+    gtk_dialog_add_button(GTK_DIALOG(d), "Annuler", GTK_RESPONSE_CANCEL);
+    gtk_dialog_add_button(GTK_DIALOG(d), "Continuer", GTK_RESPONSE_OK);
+
+    gtk_dialog_set_default_response(GTK_DIALOG(d), GTK_RESPONSE_CANCEL);
+
+    gint resp = gtk_dialog_run(GTK_DIALOG(d));
+    gtk_widget_destroy(d);
+
+    return resp == GTK_RESPONSE_OK;
+}
+
+void ui_error_status(int status){
     const char *msg;
     switch (status) {
     case ERR_INVALID:   msg = "Donnees invalides (champ vide, valeur incorrecte ou doublon)."; break;
     case ERR_NOT_FOUND: msg = "Element introuvable."; break;
     case ERR_STATE:     msg = "Operation impossible dans l'etat actuel."; break;
     case ERR_MEMORY:    msg = "Memoire insuffisante."; break;
+    case ERR_SAVE:      msg = "Echec Lors de l'enregistrement ou chargement."; break;
     default:            msg = "Erreur inconnue."; break;
     }
     ui_message(GTK_MESSAGE_ERROR, msg);

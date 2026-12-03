@@ -26,5 +26,10 @@ int    queue_size(void);
 double queue_pending_for_type(int type_id);
 double queue_treated_for_type(int type_id);
 void   queue_free_all(void);
+int    load_treated(const char *filepath);
+int    save_treated(const char *filepath);
+int    load_batches(const char *filepath);
+int    save_batches(const char *filepath);
+
 
 #endif

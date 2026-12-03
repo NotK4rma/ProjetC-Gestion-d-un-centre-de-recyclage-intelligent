@@ -11,5 +11,6 @@ GtkWidget *ui_tree_new(const char *const titles[], int n,
 int        ui_tree_selected_id(GtkWidget *tree);        /* colonne 0 -> int, -1 si rien */
 void       ui_add_field(GtkWidget *hbox, const char *label, GtkWidget *w);
 void       ui_types_combo_fill(GtkComboBoxText *combo); /* remplit avec les types de dechets */
+gboolean   ui_warning(const char *text);
 
 #endif

@@ -5,6 +5,8 @@
 #include "treatment_queue.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+
 
 static SortOperation *head = NULL, *tail = NULL;
 static int next_id = 1;
@@ -69,4 +71,93 @@ void sorting_free_all(void)
     }
     tail = NULL;
     next_id = 1;
+}
+
+
+int sorting_save_to_file(const char *filepath)
+{
+    if (!filepath || !*filepath) return ERR_INVALID;
+
+    FILE *fp = fopen(filepath, "w");
+    if (!fp) return ERR_MEMORY;
+
+    for (SortOperation *op = head; op; op = op->next) {
+        if (fprintf(fp, "%d|%d|%d|%.6f|%.6f|%s\n",
+                    op->id,
+                    op->delivery_id,
+                    op->type_id,
+                    op->sorted_kg,
+                    op->rejected_kg,
+                    op->date) < 0) {
+            fclose(fp);
+            return ERR_SAVE;
+        }
+    }
+
+    if (fclose(fp) != 0) return ERR_MEMORY;
+    return OK;
+}
+
+int sorting_load_from_file(const char *filepath)
+{
+    if (!filepath || !*filepath) return ERR_INVALID;
+
+    FILE *fp = fopen(filepath, "r");
+    if (!fp) return ERR_NOT_FOUND;
+
+    sorting_free_all();
+
+    char line[1024];
+    int max_id = 0;
+
+    while (fgets(line, sizeof line, fp)) {
+        line[strcspn(line, "\r\n")] = '\0';
+        if (line[0] == '\0') continue;
+
+        int id = 0, delivery_id = 0, type_id = 0;
+        double sorted_kg = 0.0, rejected_kg = 0.0;
+        char date[DATE_LEN] = {0};
+
+        char fmt[128];
+        snprintf(fmt, sizeof fmt, "%%d|%%d|%%d|%%lf|%%lf|%%%zu[^|]",
+                 sizeof date - 1);
+
+        if (sscanf(line, fmt,
+                   &id, &delivery_id, &type_id,
+                   &sorted_kg, &rejected_kg, date) != 6) {
+            fclose(fp);
+            sorting_free_all();
+            return ERR_SAVE;
+        }
+
+        if (id <= 0 || sorted_kg < 0.0 || rejected_kg < 0.0 || date[0] == '\0') {
+            fclose(fp);
+            sorting_free_all();
+            return ERR_SAVE;
+        }
+
+        SortOperation *op = calloc(1, sizeof *op);
+        if (!op) {
+            fclose(fp);
+            sorting_free_all();
+            return ERR_MEMORY;
+        }
+
+        op->id = id;
+        op->delivery_id = delivery_id;
+        op->type_id = type_id;
+        op->sorted_kg = sorted_kg;
+        op->rejected_kg = rejected_kg;
+        snprintf(op->date, sizeof op->date, "%s", date);
+
+        if (tail) tail->next = op;
+        else head = op;
+        tail = op;
+
+        if (id > max_id) max_id = id;
+    }
+
+    fclose(fp);
+    next_id = max_id + 1;
+    return OK;
 }

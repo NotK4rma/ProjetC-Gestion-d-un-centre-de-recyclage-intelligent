@@ -3,6 +3,8 @@
 #include "util.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+
 
 static Delivery *head = NULL, *tail = NULL;
 static int next_id = 1;
@@ -75,4 +77,92 @@ void delivery_free_all(void)
     }
     tail = NULL;
     next_id = 1;
+}
+
+
+int delivery_save_to_file(const char *filepath)
+{
+    if (!filepath || !*filepath) return ERR_INVALID;
+
+    FILE *fp = fopen(filepath, "w");
+    if (!fp) return ERR_MEMORY;
+
+    for (Delivery *d = head; d; d = d->next) {
+        if (fprintf(fp, "%d|%d|%.6f|%s|%s|%d\n",
+                    d->id,
+                    d->type_id,
+                    d->quantity_kg,
+                    d->date,
+                    d->source,
+                    (int)d->status) < 0) {
+            fclose(fp);
+            return ERR_SAVE;
+        }
+    }
+
+    if (fclose(fp) != 0) return ERR_MEMORY;
+    return OK;
+}
+
+int delivery_load_from_file(const char *filepath)
+{
+    if (!filepath || !*filepath) return ERR_INVALID;
+
+    FILE *fp = fopen(filepath, "r");
+    if (!fp) return ERR_NOT_FOUND;
+
+    delivery_free_all();
+
+    char line[1024];
+    int max_id = 0;
+
+    while (fgets(line, sizeof line, fp)) {
+        line[strcspn(line, "\r\n")] = '\0';
+        if (line[0] == '\0') continue;
+
+        int id = 0, type_id = 0, status_val = 0;
+        double qty = 0.0;
+        char date[DATE_LEN] = {0};
+        char source[NAME_LEN] = {0};
+
+        char fmt[128];
+        snprintf(fmt, sizeof fmt, "%%d|%%d|%%lf|%%%zu[^|]|%%%zu[^|]|%%d",
+                 sizeof date - 1, sizeof source - 1);
+
+        if (sscanf(line, fmt, &id, &type_id, &qty, date, source, &status_val) != 6) {
+            fclose(fp);
+            delivery_free_all();
+            return ERR_SAVE;
+        }
+
+        if (id <= 0 || qty <= 0.0 || date[0] == '\0' || source[0] == '\0') {
+            fclose(fp);
+            delivery_free_all();
+            return ERR_SAVE;
+        }
+
+        Delivery *d = calloc(1, sizeof *d);
+        if (!d) {
+            fclose(fp);
+            delivery_free_all();
+            return ERR_MEMORY;
+        }
+
+        d->id = id;
+        d->type_id = type_id;
+        d->quantity_kg = qty;
+        snprintf(d->date, sizeof d->date, "%s", date);
+        snprintf(d->source, sizeof d->source, "%s", source);
+        d->status = (DeliveryStatus)status_val;
+
+        if (tail) tail->next = d;
+        else head = d;
+        tail = d;
+
+        if (id > max_id) max_id = id;
+    }
+
+    fclose(fp);
+    next_id = max_id + 1;
+    return OK;
 }

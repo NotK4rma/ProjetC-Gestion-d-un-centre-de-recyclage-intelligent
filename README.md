@@ -46,7 +46,7 @@ Linked list : Type déchets.
 Linked list : Apports.
 Linked list : Déchets triées.
 File : Déchets en attente de traitement (FIFO suivant date de tri).
-Pile : Annulation des modification, suppression des type de déchets.  (à dévélopper)
+Pile : Annulation des modification, suppression des type de déchets.  
 Tableau : Statistique / Chaine de charactéres. 
 Arbre binaire: ??
 

@@ -159,4 +159,87 @@ int waste_type_undo(void){
             return ERR_STATE;
             break;
     }
+
+    
+}
+
+
+int waste_type_save_to_file(const char *filepath)
+{
+    if (!filepath || !*filepath) return ERR_INVALID;
+
+    FILE *fp = fopen(filepath, "w");
+    if (!fp) return ERR_MEMORY; 
+
+    for (WasteType *curr = head; curr; curr = curr->next) {
+        if (fprintf(fp, "%d|%s|%s|%d\n",
+                    curr->id,
+                    curr->name,
+                    curr->category,
+                    curr->recyclable ? 1 : 0) < 0) {
+            fclose(fp);
+            return ERR_SAVE;
+        }
+    }
+
+    if (fclose(fp) != 0) return ERR_MEMORY;
+    return OK;
+}
+
+int waste_type_load_from_file(const char *filepath)
+{
+    if (!filepath || !*filepath) return ERR_INVALID;
+
+    FILE *fp = fopen(filepath, "r");
+    if (!fp) return ERR_NOT_FOUND;
+
+    waste_type_free_all();
+
+    char line[1024];
+    int max_id = 0;
+
+    while (fgets(line, sizeof line, fp)) {
+        line[strcspn(line, "\r\n")] = '\0';
+        if (line[0] == '\0') continue; 
+
+        int id = 0;  //initialize all the variables to 0 in case of an error
+        int recyclable = 0;
+        char name[sizeof(((WasteType *)0)->name)] = {0}; //sets all bytes to \0
+        char category[sizeof(((WasteType *)0)->category)] = {0};
+
+        /* %[^|] reads up to '|' without overflowing the destination buffer */
+        char fmt[128];
+        snprintf(fmt, sizeof fmt, "%%d|%%%zu[^|]|%%%zu[^|]|%%d",    //%zu format specifier for unsigned int (return type of sizeof())
+                                                                    // ^ is negation, so anything other than |, the regex matches and int | reads up to 63 charachters different than | does the same thing again | reads another int (id,name,cat,recyclable) 
+                 sizeof name - 1, sizeof category - 1);
+
+        if ((sscanf(line, fmt, &id, name, category, &recyclable) != 4) || (id <= 0 || name[0] == '\0' || category[0] == '\0')) {   //sscanf reads from string instead of sntdin or file, matches the line with the fmt regex, returns the number of fields read, if diffeernt from 4 it means string was malformated and writes the data into the variables set in the 
+            fclose(fp);
+            waste_type_free_all();
+            return ERR_SAVE;
+        }
+
+
+        WasteType *n = calloc(1, sizeof *n);
+        if (!n) {
+            fclose(fp);
+            waste_type_free_all();
+            return ERR_MEMORY;
+        }
+
+        n->id = id;
+        snprintf(n->name, sizeof n->name, "%s", name);
+        snprintf(n->category, sizeof n->category, "%s", category);
+        n->recyclable = recyclable ? 1 : 0;
+
+        if (tail) tail->next = n;
+        else head = n;
+        tail = n;
+
+        if (id > max_id) max_id = id;
+    }
+
+    fclose(fp);
+    next_id = max_id + 1;
+    return OK;
 }

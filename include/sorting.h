@@ -17,5 +17,8 @@ SortOperation *sorting_first(void);
 double         sorting_sorted_for_type(int type_id);
 double         sorting_rejected_for_type(int type_id);
 void           sorting_free_all(void);
+int            sorting_load_from_file(const char *filepath);
+int            sorting_save_to_file(const char *filepath);
+
 
 #endif
