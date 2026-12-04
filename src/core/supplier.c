@@ -1,4 +1,5 @@
 #include "supplier.h"
+#include "undo_stack.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -29,7 +30,7 @@ static SupplierNode *create_node(const Supplier *s)
 //     }
 // }
 
-SupplierNode *supplier_insert(SupplierNode *root, const Supplier *s)
+SupplierNode *supplier_insert(SupplierNode *root, const Supplier *s, int type) //type 1 regular insert type 2 loading a file
 {
     if (!s) return root;
 
@@ -38,9 +39,9 @@ SupplierNode *supplier_insert(SupplierNode *root, const Supplier *s)
     }
 
     if (s->id < root->data.id) {
-        root->left = supplier_insert(root->left, s);
+        root->left = supplier_insert(root->left, s, type);
     } else if (s->id > root->data.id) {
-        root->right = supplier_insert(root->right, s);
+        root->right = supplier_insert(root->right, s, type);
     } else { 
         root->data = *s;
     }
@@ -80,15 +81,15 @@ SupplierNode *supplier_max(SupplierNode *root)
     return curr;
 }
 
-int supplier_delete(SupplierNode **root, int id)
+int supplier_delete(SupplierNode **root, int id, int type)
 {
     if (!root || !*root) return ERR_NOT_FOUND;
 
     if (id < (*root)->data.id) {
-        return supplier_delete(&(*root)->left, id);
+        return supplier_delete(&(*root)->left, id, type);
     }
     if (id > (*root)->data.id) {
-        return supplier_delete(&(*root)->right, id);
+        return supplier_delete(&(*root)->right, id, type);
     }
 
     /* Target node found: refuse deletion if supplier has deliveries */
@@ -97,6 +98,9 @@ int supplier_delete(SupplierNode **root, int id)
     }
 
     SupplierNode *target = *root;
+    Supplier sup = (*root)->data;
+    if (type==1) empiler(DELETE, (undo_stack_data){ .s = sup }, SUPPLIER);
+
 
     /* Case 0 or 1 child */
     if (!target->left) {
@@ -121,7 +125,7 @@ int supplier_delete(SupplierNode **root, int id)
     target->data = successor->data;
 
     /* Remove the duplicate successor node (its nbDelivery was already verified as 0) */
-    return supplier_delete(&target->right, successor->data.id);
+    return supplier_delete(&target->right, successor->data.id, type);
 }
 
 int supplier_update_stats(int id, double weight){
@@ -151,16 +155,17 @@ int supplier_add_entry(const char *name, const char *contact)
     s.totalQuantity = 0.0;
     s.nbDelivery = 0;
 
-    SupplierNode *new_root = supplier_insert(root, &s);
+    SupplierNode *new_root = supplier_insert(root, &s,1);
     if (!new_root) {
         return ERR_MEMORY;
     }
 
     root = new_root;
+    empiler(ADD,(undo_stack_data){ .s = s }, SUPPLIER);
     return s.id;
 }
 
-int supplier_update_entry(int id, const char *name, const char *contact)
+int supplier_update_entry(int id, const char *name, const char *contact, int type)
 {
     if (!name || !*name || !contact || !*contact) {
         return ERR_INVALID;
@@ -170,7 +175,10 @@ int supplier_update_entry(int id, const char *name, const char *contact)
     if (!node) {
         return ERR_NOT_FOUND;
     }
-
+    if(type==1) {
+        Supplier sup = node->data;
+        empiler(UPDATE, (undo_stack_data){ .s = sup }, SUPPLIER);    
+    }
     snprintf(node->data.name, sizeof node->data.name, "%s", name);
     snprintf(node->data.contact, sizeof node->data.contact, "%s", contact);
     return OK;
@@ -225,7 +233,7 @@ int supplier_load_from_file(const char *filepath)
             return ERR_INVALID;
         }
 
-        SupplierNode *new_root = supplier_insert(root, &s);
+        SupplierNode *new_root = supplier_insert(root, &s,2);
         if (!new_root) {
             fclose(fp);
             supplier_free(root);

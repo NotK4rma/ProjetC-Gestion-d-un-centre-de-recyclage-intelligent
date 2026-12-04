@@ -1,11 +1,17 @@
 #include "ui.h"
 #include "ui_common.h"
+#include "undo_stack.h"
 #include "supplier.h"
 #include <stdio.h>
 #include <string.h>
 
 static GtkListStore *store;
-static GtkWidget *tree, *entry_name, *entry_contact;
+static GtkWidget *tree, *entry_name, *entry_contact, *b_undo;
+
+static void ui_undo_btn_sensitivity()
+{
+    gtk_widget_set_sensitive(b_undo, !PileVide());
+}
 
 
 static void populate_tree_inorder(SupplierNode *node)
@@ -35,6 +41,7 @@ static void populate_tree_inorder(SupplierNode *node)
 void ui_suppliers_refresh(void)
 {
     gtk_list_store_clear(store);
+    ui_undo_btn_sensitivity();
     populate_tree_inorder(supplier_root_get());
 }
 
@@ -80,6 +87,7 @@ static void on_add(GtkButton *b, gpointer data){
 
     gtk_entry_set_text(GTK_ENTRY(entry_name), "");
     gtk_entry_set_text(GTK_ENTRY(entry_contact), "");
+    ui_undo_btn_sensitivity();
     ui_suppliers_refresh();
 }
 
@@ -97,12 +105,12 @@ static void on_update(GtkButton *b, gpointer data)
     const char *name, *contact;
     if (!read_form(&name, &contact)) return;
 
-    int r = supplier_update_entry(id, name, contact);
+    int r = supplier_update_entry(id, name, contact,1);
     if (r < 0) {
         ui_error_status(r);
         return;
     }
-
+    ui_undo_btn_sensitivity();
     ui_suppliers_refresh();
 }
 
@@ -130,13 +138,33 @@ static void on_remove(GtkButton *b, gpointer data)
     }
 
     SupplierNode *root = supplier_root_get();
-    int r = supplier_delete(&root, id);
+    int r = supplier_delete(&root, id,1);
     if (r < 0) {
         ui_error_status(r);
         return;
     }
     supplier_root_set(root);
+    ui_undo_btn_sensitivity();
     ui_suppliers_refresh();
+}
+
+
+static void on_undo(GtkButton *b, gpointer data)
+{
+    (void)b; (void)data;
+    int r = supplier_undo();
+    if (r == ERR_STATE) {
+        ui_message(GTK_MESSAGE_INFO, "Aucune action a annuler.");
+        return;
+    }
+    if (r < 0) {
+        ui_error_status(r);
+        return;
+    }
+    ui_suppliers_refresh();
+    ui_undo_btn_sensitivity();
+
+
 }
 
 GtkWidget *ui_suppliers_new(void)
@@ -165,12 +193,16 @@ GtkWidget *ui_suppliers_new(void)
     GtkWidget *btns = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
     GtkWidget *b_add = gtk_button_new_with_label("Ajouter");
     GtkWidget *b_upd = gtk_button_new_with_label("Modifier la selection");
-    GtkWidget *b_del = gtk_button_new_with_label("Supprimer la selection");
+    GtkWidget *b_del = gtk_button_new_with_label("Supprimer la selection");    
+    b_undo = gtk_button_new_with_label("Annuler");
 
+    g_signal_connect(b_undo, "clicked", G_CALLBACK(on_undo), NULL);
     g_signal_connect(b_add, "clicked", G_CALLBACK(on_add), NULL);
     g_signal_connect(b_upd, "clicked", G_CALLBACK(on_update), NULL);
     g_signal_connect(b_del, "clicked", G_CALLBACK(on_remove), NULL);
+    ui_undo_btn_sensitivity();
 
+    gtk_box_pack_start(GTK_BOX(btns), b_undo, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(btns), b_add, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(btns), b_upd, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(btns), b_del, FALSE, FALSE, 0);

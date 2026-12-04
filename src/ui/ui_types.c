@@ -2,6 +2,7 @@
 #include "ui_common.h"
 #include "waste_type.h"
 #include "delivery.h"
+#include "undo_stack.h"
 #include <stdio.h>
 #include <string.h>
 
