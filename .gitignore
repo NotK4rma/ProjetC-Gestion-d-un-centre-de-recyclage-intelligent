@@ -2,3 +2,4 @@ build/
 recyclage
 *.o
 tests/
+*.exe
