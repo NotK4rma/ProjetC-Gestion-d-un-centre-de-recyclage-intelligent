@@ -128,11 +128,11 @@ int supplier_delete(SupplierNode **root, int id, int type)
     return supplier_delete(&target->right, successor->data.id, type);
 }
 
-int supplier_update_stats(int id, double weight){
+int supplier_update_stats(int id,int deliverynb, double weight){
     SupplierNode *s = supplier_search(root,id);
     if(!s) return ERR_NOT_FOUND;
-    (s->data).nbDelivery += 1;
-    (s->data).totalQuantity += weight;
+    (s->data).nbDelivery += deliverynb;
+    (s->data).totalQuantity += (deliverynb>0) ? weight : -weight;
     return OK;
 }
 

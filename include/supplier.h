@@ -34,7 +34,7 @@ int           supplier_update_entry(int id, const char *name, const char *contac
 int           supplier_save_to_file(const char *filepath);
 int           supplier_load_from_file(const char *filepath);
 void          supplier_root_set(SupplierNode *new_root);
-int           supplier_update_stats(int id, double weight);
+int           supplier_update_stats(int id,int nbdeliv, double weight);
 
 
 

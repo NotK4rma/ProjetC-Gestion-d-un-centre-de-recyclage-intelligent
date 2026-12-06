@@ -66,6 +66,16 @@ double sorting_rejected_for_type(int type_id)
     return sum;
 }
 
+int sorting_has_delivery(int delivery_id)
+{
+    for (SortOperation *op = head; op != NULL; op = op->next) {
+        if (op->delivery_id == delivery_id) {
+            return 1; 
+        }
+    }
+    return 0; 
+}
+
 void sorting_free_all(void)
 {
     while (head) {

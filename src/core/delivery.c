@@ -1,6 +1,7 @@
 #include "delivery.h"
 #include "waste_type.h"
 #include "supplier.h"
+#include "sorting.h"
 #include "util.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -40,22 +41,26 @@ int delivery_add(int type_id, double quantity_kg, const char *date, const char *
 }
 
 int delivery_remove(int id)
-{
-    Delivery *prev = NULL;
-    for (Delivery *curr = head; curr; prev = curr, curr = curr->next) {
-        if (curr->id == id) {
-            if (prev) {
-                prev->next = curr->next;
-            } else {
-                head = curr->next;
-            }
+{   
+    if(sorting_has_delivery(id)){
+        return ERR_STATE;
+    }else{
+        Delivery *prev = NULL;
+        for (Delivery *curr = head; curr; prev = curr, curr = curr->next) {
+            if (curr->id == id) {
+                if (prev) {
+                    prev->next = curr->next;
+                } else {
+                    head = curr->next;
+                }
 
-            if (curr == tail) {
-                tail = prev;
-            }
+                if (curr == tail) {
+                    tail = prev;
+                }
 
-            free(curr);
-            return OK;
+                free(curr);
+                return OK;
+            }
         }
     }
     return ERR_NOT_FOUND;
@@ -67,6 +72,7 @@ Delivery *delivery_find(int id)
         if (d->id == id) return d;
     return NULL;
 }
+
 
 Delivery *delivery_first(void) { return head; }
 

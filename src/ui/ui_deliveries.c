@@ -68,8 +68,24 @@ static void on_add(GtkButton *b, gpointer data)
     if (r < 0) { ui_error_status(r); return; }
     gtk_entry_set_text(GTK_ENTRY(entry_qty), "");
     gtk_entry_set_text(GTK_ENTRY(entry_source), "");
-    int s = supplier_update_stats(atoi(sid), qty);
+    int s = supplier_update_stats(atoi(sid),1, qty);
     if(s<0){ui_error_status(s);delivery_remove(atoi(tid)); return;}
+    ui_deliveries_refresh();
+}
+
+static void on_remove(GtkButton *b, gpointer data){
+    (void)b;
+    (void)data;
+
+    int id = ui_tree_selected_id(tree);
+    if (id < 0) {
+        ui_message(GTK_MESSAGE_WARNING, "Selectionnez un fournisseur dans la liste.");
+        return;
+    }
+    Delivery *d = delivery_find(id);
+    int r = delivery_remove(id);
+    if(r<0){ui_error_status(r);return;}
+    supplier_update_stats(id, -1, d->quantity_kg);
     ui_deliveries_refresh();
 }
 
@@ -97,8 +113,11 @@ GtkWidget *ui_deliveries_new(void)
     ui_add_field(form, "Provenance :", combo_supplier);
 
     GtkWidget *b = gtk_button_new_with_label("Enregistrer l'apport");
+    GtkWidget *b_remove = gtk_button_new_with_label("Supprimer l'apport");
     g_signal_connect(b, "clicked", G_CALLBACK(on_add), NULL);
+    g_signal_connect(b_remove, "clicked", G_CALLBACK(on_remove), NULL);
     gtk_box_pack_start(GTK_BOX(form), b, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(form), b_remove, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(page), form, FALSE, FALSE, 0);
     return page;
 }
