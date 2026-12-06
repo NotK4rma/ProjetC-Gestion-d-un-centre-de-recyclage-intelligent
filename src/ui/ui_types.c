@@ -15,6 +15,11 @@ static const char *CATEGORIES[] = {
     "Organique", "Electronique", "Dangereux", NULL
 };
 
+static void ui_undo_btn_sensitivity()
+{
+    gtk_widget_set_sensitive(b_undo, !PileVide());
+}
+
 void ui_types_refresh(void)
 {
     gtk_list_store_clear(store);
@@ -26,12 +31,10 @@ void ui_types_refresh(void)
         gtk_list_store_set(store, &it, 0, id, 1, t->name, 2, t->category,
                            3, t->recyclable ? "Oui" : "Non", -1);
     }
+    ui_undo_btn_sensitivity();
 }
 
-static void ui_undo_btn_sensitivity()
-{
-    gtk_widget_set_sensitive(b_undo, !PileVide());
-}
+
 
 static void on_select(GtkTreeSelection *sel, gpointer data)
 {
@@ -108,7 +111,12 @@ static void on_remove(GtkButton *b, gpointer data)
 static void on_undo(GtkButton *b, gpointer data)
 {
     (void)b; (void)data;
-    int r = waste_type_undo();
+    int r;
+    if(sommetClass()==SUPPLIER){
+        r = supplier_undo();
+    }else if(sommetClass()==WASTE){
+        r = waste_type_undo();
+    }else r = ERR_STATE;
     if (r == ERR_STATE) {
         ui_message(GTK_MESSAGE_INFO, "Aucune action a annuler.");
         return;

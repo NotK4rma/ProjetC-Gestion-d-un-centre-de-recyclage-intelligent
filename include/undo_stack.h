@@ -29,6 +29,8 @@ int empiler(ActionType action,undo_stack_data data, ActionClass class);
 int PileVide(void);
 int waste_type_undo(void);
 int supplier_undo(void);
+ActionClass sommetClass(void);
+
 
 
 

@@ -152,7 +152,12 @@ static void on_remove(GtkButton *b, gpointer data)
 static void on_undo(GtkButton *b, gpointer data)
 {
     (void)b; (void)data;
-    int r = supplier_undo();
+    int r;
+    if(sommetClass()==SUPPLIER){
+        r = supplier_undo();
+    }else if(sommetClass()==WASTE){
+        r = waste_type_undo();
+    }else r = ERR_STATE;
     if (r == ERR_STATE) {
         ui_message(GTK_MESSAGE_INFO, "Aucune action a annuler.");
         return;

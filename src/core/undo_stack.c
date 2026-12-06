@@ -28,6 +28,10 @@ static dataPile pop (void){
     return (dataPile){0};
 }
 
+ActionClass sommetClass(void){
+    return p->data.clas;
+}
+
 int PileVide(void){
     return p==NULL;
 }
