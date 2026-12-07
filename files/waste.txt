@@ -1,4 +1,6 @@
-1|dad|Papier / Carton|1
-2|dsqdqs|Metal|1
-3|eret|Dangereux|0
-4|daddzadza514|Papier / Carton|1
+1|P1|Papier / Carton|1
+2|M1|Metal|1
+3|D0|Dangereux|0
+4|V1|Verre|1
+5|O1|Organique|1
+6|E0|Electronique|0

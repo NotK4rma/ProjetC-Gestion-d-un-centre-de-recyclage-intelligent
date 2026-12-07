@@ -181,6 +181,7 @@ static void on_sort(GtkButton *b, gpointer data)
     if (interval_ms < 10) interval_ms = 10; 
 
     slot[slotn].slot_timer_id = g_timeout_add(interval_ms, on_sort_tick, GINT_TO_POINTER(slotn));
+    ui_sorting_refresh();
 
     // int r = sorting_perform(id, rejected, gtk_entry_get_text(GTK_ENTRY(entry_date)));
     // if (r < 0) { ui_error_status(r); return; }
