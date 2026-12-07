@@ -10,9 +10,13 @@ typedef struct {
 
 typedef struct {
     double received, sorted, rejected, treated, pending;
-    double recycling_rate;      /* traite / recu, en % */
-    int    nb_types;
-    TypeStats *per_type;        /* tableau de nb_types elements */
+    double recycling_rate;      // traite / recu, en % 
+    int    nb_types;            // nb waste type
+    int    nb_fourn;            // nb suppliers
+    int nbApport, nbTotale;
+    int nbTrie;
+    int nbTraite;
+    TypeStats *per_type;        // tableau de nb_types elements
 } Stats;
 
 Status stats_compute(Stats *out);

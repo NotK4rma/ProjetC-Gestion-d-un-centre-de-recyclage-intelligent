@@ -1,4 +1,5 @@
 #include "util.h"
+#include "common.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -96,5 +97,16 @@ int util_date_valid(const char *date)
     return 1;
 
 
+}
+
+int util_check_contact(char *contact){
+    if(strlen(contact)!=8) return ERR_CONTACT;
+    else{
+        fprintf(stderr, "DEBUG contact='%s' len=%zu\n", contact ? contact : "(null)", contact ? strlen(contact) : 0);
+        for(char *c = contact; *c != '\0'; c++){
+            if(!isdigit(*c)) return ERR_CONTACT;
+        }
+        return OK;
+    }
 }
 

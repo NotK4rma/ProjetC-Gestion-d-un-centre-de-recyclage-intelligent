@@ -2,7 +2,7 @@
 #define DELIVERY_H
 #include "common.h"
 
-typedef enum { DELIVERY_RECEIVED, DELIVERY_SORTED, DELIVERY_TREATED } DeliveryStatus;
+typedef enum { DELIVERY_RECEIVED, DELIVERY_SORTED, DELIVERY_TREATED} DeliveryStatus;
 
 typedef struct Delivery {
     int    id;
@@ -25,6 +25,7 @@ void      delivery_treated(int id);
 int       delivery_load_from_file(const char *filepath);
 int       delivery_save_to_file(const char *filepath);
 int       delivery_remove(int id);
+int      *delivery_count_per_status(void);
 
 
 #endif

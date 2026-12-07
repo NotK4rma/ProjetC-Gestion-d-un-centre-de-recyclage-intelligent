@@ -12,7 +12,8 @@ typedef enum {
     ERR_STATE     = -3,   /* operation impossible dans cet etat */
     ERR_MEMORY    = -4,
     ERR_SAVE      = -5,
-    ERR_DATE      = -6 
+    ERR_DATE      = -6, 
+    ERR_CONTACT   = -7 
 } Status;
 
 #endif

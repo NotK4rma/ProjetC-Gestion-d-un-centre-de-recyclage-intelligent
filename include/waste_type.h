@@ -6,7 +6,7 @@ typedef struct WasteType {
     int  id;
     char name[NAME_LEN];
     char category[NAME_LEN];
-    int  recyclable;              /* 1 = recyclable, 0 = non recyclable */
+    int  recyclable;              // 1 = recyclable, 0 = non recyclable 
     struct WasteType *next;
 } WasteType;
 
@@ -22,6 +22,8 @@ void       waste_type_free_all(void);
 void       update_list(WasteType *n);
 int        waste_type_load_from_file(const char *filepath);
 int        waste_type_save_to_file(const char *filepath);
+void       waste_decreaseId(void);
+
 
 
 #endif

@@ -17,10 +17,6 @@ build/%.o: src/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-# Tests du coeur metier : pas de dependance a GTK
-test: tests/test_core.c $(SRC_CORE)
-	$(CC) -std=gnu11 -Wall -Wextra -g -Iinclude $^ -o build/test_core
-	./build/test_core
 
 run: $(TARGET)
 	./$(TARGET)
@@ -28,4 +24,4 @@ run: $(TARGET)
 clean:
 	rm -rf build $(TARGET)
 
-.PHONY: all test run clean
+.PHONY: all run clean

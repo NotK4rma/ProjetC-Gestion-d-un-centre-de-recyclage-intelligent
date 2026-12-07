@@ -47,6 +47,7 @@ void ui_error_status(int status){
     case ERR_MEMORY:    msg = "Memoire insuffisante."; break;
     case ERR_SAVE:      msg = "Echec Lors de l'enregistrement ou chargement."; break;
     case ERR_DATE:      msg = "Date errone. Format de date est: AAAA-MM-JJ"; break;
+    case ERR_CONTACT:   msg = "Contacte errone. Le contact est un numero de 8 chiffre."; break;
     default:            msg = "Erreur inconnue."; break;
     }
     ui_message(GTK_MESSAGE_ERROR, msg);

@@ -44,6 +44,7 @@ int waste_type_undo(void)
     switch (d.action) {
         case ADD:
             waste_type_remove(d.item.w.id, 2);
+            waste_decreaseId();
             return OK;
 
         case UPDATE:
@@ -84,6 +85,7 @@ int supplier_undo(void)
             int status = supplier_delete(&root, s.id, 2);
             if (status != OK) return status;
             supplier_root_set(root);
+            supplier_decreaseId();
             return OK;
             break;
 

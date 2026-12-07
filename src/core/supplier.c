@@ -49,6 +49,21 @@ SupplierNode *supplier_insert(SupplierNode *root, const Supplier *s, int type) /
     return root;
 }
 
+
+
+static int private_supplier_count(const SupplierNode* root){
+    if (!root) {
+        return 0;
+    }
+
+    return 1 + private_supplier_count(root->left) + private_supplier_count(root->right);
+}
+
+
+int supplier_count(void){
+    return private_supplier_count(root);
+}
+
 SupplierNode *supplier_search(SupplierNode *root, int id)
 {
     SupplierNode *curr = root;
@@ -191,6 +206,10 @@ void supplier_free(SupplierNode *root)
     supplier_free(root->right);
     free(root);
 }
+void supplier_decreaseId(void){
+    next_id-=1;
+}
+
 
 void supplier_root_set(SupplierNode *new_root){
     root = new_root;

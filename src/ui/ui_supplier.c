@@ -1,5 +1,6 @@
 #include "ui.h"
 #include "ui_common.h"
+#include "util.h"
 #include "undo_stack.h"
 #include "supplier.h"
 #include <stdio.h>
@@ -67,6 +68,10 @@ static int read_form(const char **name, const char **contact)
 
     if (!**name || !**contact) {
         ui_message(GTK_MESSAGE_WARNING, "Veuillez renseigner le nom et le contact.");
+        return 0;
+    }
+    if (util_check_contact(*contact)<0){
+        ui_error_status(util_check_contact(*contact));
         return 0;
     }
     return 1;

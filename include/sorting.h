@@ -6,8 +6,8 @@ typedef struct SortOperation {
     int    id;
     int    delivery_id;
     int    type_id;
-    double sorted_kg;       /* quantite valide, envoyee en file de traitement */
-    double rejected_kg;     /* refus de tri                                  */
+    double sorted_kg;       // quantite valide, envoyee en file de traitement 
+    double rejected_kg;     // refus de tri                                  
     char   date[DATE_LEN];
     struct SortOperation *next;
 } SortOperation;

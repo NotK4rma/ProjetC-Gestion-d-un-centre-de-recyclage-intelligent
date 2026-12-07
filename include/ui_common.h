@@ -4,7 +4,7 @@
 
 void       ui_set_parent(GtkWindow *w);
 void       ui_message(GtkMessageType type, const char *text);
-void       ui_error_status(int status);                 /* message selon le code Status */
+void       ui_error_status(int status);                 // message selon le code Status 
 GtkWidget *ui_page_box_new(void);                       /* conteneur vertical d'un onglet */
 GtkWidget *ui_tree_new(const char *const titles[], int n,
                        GtkListStore **store, GtkWidget **tree);

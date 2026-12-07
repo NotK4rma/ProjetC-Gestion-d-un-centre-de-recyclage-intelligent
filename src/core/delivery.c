@@ -73,6 +73,17 @@ Delivery *delivery_find(int id)
     return NULL;
 }
 
+int * delivery_count_per_status(void){
+    int *t = calloc(4, sizeof(int));
+    for(Delivery *d = head; d; d = d->next){
+        if(d->status == DELIVERY_TREATED)*(t+2)+=1;
+        else if(d->status == DELIVERY_SORTED)*(t+1)+=1;
+        else if(d->status == DELIVERY_RECEIVED)*(t+0)+=1;
+        *(t+3)+=1;
+    }
+    return t;
+}
+
 
 Delivery *delivery_first(void) { return head; }
 

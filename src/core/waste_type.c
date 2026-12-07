@@ -53,6 +53,10 @@ int waste_type_add(const char *name, const char *category, int recyclable)
     return n->id;
 }
 
+void waste_decreaseId(void){
+    next_id-=1;
+}
+
 Status waste_type_update(int id, const char *name, const char *category, int recyclable, int type)
 {
     WasteType *t = waste_type_find(id);

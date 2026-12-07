@@ -2,6 +2,7 @@
 #include "waste_type.h"
 #include "delivery.h"
 #include "sorting.h"
+#include "supplier.h"
 #include "treatment_queue.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -10,12 +11,18 @@
 Status stats_compute(Stats *out)
 {
     memset(out, 0, sizeof *out);
+    int *t = delivery_count_per_status();
+    out->nbApport = t[0];
+    out->nbTrie = t[1];
+    out->nbTraite = t[2];
+    out->nbTotale = t[3];
     int n = waste_type_count();
     if (n == 0) return OK;
 
     out->per_type = calloc((size_t)n, sizeof(TypeStats));
     if (!out->per_type) return ERR_MEMORY;
     out->nb_types = n;
+    out->nb_fourn = supplier_count();
 
     int i = 0;
     for (WasteType *t = waste_type_first(); t; t = t->next, i++) {
@@ -35,6 +42,7 @@ Status stats_compute(Stats *out)
         out->pending  += s->pending;
     }
     out->recycling_rate = out->received > 0 ? out->treated / out->received * 100.0 : 0.0;
+
     return OK;
 }
 
